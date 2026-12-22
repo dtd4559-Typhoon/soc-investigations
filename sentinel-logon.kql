@@ -1,0 +1,25 @@
+// Optional read-only hunt for environments with populated SecurityEvent fields.
+// Inspect connector coverage and normalize domain conventions before operational use.
+let EndTime = now();
+let StartTime = EndTime - 1h;
+let Base = SecurityEvent
+| where TimeGenerated >= StartTime - 5m and TimeGenerated < EndTime
+| where EventID in (4624, 4625) and LogonType == 10
+| where isnotempty(IpAddress) and IpAddress != "-" and isnotempty(TargetUserName)
+| where isnotempty(Computer) and isnotempty(EventRecordId)
+| project Computer=tolower(Computer), AccountName=tolower(TargetUserName),
+          AccountDomain=tolower(TargetDomainName), SourceIP=IpAddress, EventID,
+          EventTime=TimeGenerated, RecordKey=EventRecordId, SessionId=TargetLogonId
+| distinct Computer, AccountName, AccountDomain, SourceIP, EventID, EventTime, RecordKey, SessionId;
+let Failed = Base
+| where EventID == 4625
+| project Computer, AccountName, AccountDomain, SourceIP, FailedAt=EventTime, FailureId=RecordKey;
+Base
+| where EventID == 4624 and EventTime >= StartTime
+| project Computer, AccountName, AccountDomain, SourceIP, SuccessAt=EventTime, SuccessId=RecordKey, SessionId
+| join kind=inner (Failed) on Computer, AccountName, AccountDomain, SourceIP
+| where FailedAt >= SuccessAt - 5m and FailedAt < SuccessAt
+| summarize Failures=count(), FailureIds=make_set(FailureId, 100), FirstFailure=min(FailedAt)
+    by Computer, AccountName, AccountDomain, SourceIP, SuccessAt, SuccessId, SessionId
+| where Failures >= 3
+| order by SuccessAt desc

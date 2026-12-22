@@ -1,0 +1,29 @@
+// Synthetic replay. Run the entire file as one query. All times UTC.
+let Win = datatable(Ref:string, TimeUTC:datetime, Computer:string, EventID:int, Account:string, SourceIP:string, LogonType:int, SessionId:string, Member:string, GroupSid:string)
+[
+    "W01", datetime(2026-11-12T13:52:02Z), "ops-04", 4624, "ops.tech", "192.0.2.12", 10, "0x177", "", "",
+    "W02", datetime(2026-11-12T13:53:12Z), "ops-04", 4732, "ops.tech", "", int(null), "0x177", "temp.ops", "S-1-5-32-544",
+    "W03", datetime(2026-11-12T13:56:07Z), "ops-04", 4733, "ops.tech", "", int(null), "0x177", "temp.ops", "S-1-5-32-544",
+    "W04", datetime(2026-11-12T14:01:50Z), "desk-17", 4625, "p.chen", "198.51.100.64", 10, "", "", "",
+    "W05", datetime(2026-11-12T14:02:18Z), "desk-17", 4625, "p.chen", "198.51.100.64", 10, "", "", "",
+    "W06", datetime(2026-11-12T14:02:34Z), "desk-18", 4625, "p.chen", "198.51.100.64", 10, "", "", "",
+    "W07", datetime(2026-11-12T14:03:07Z), "desk-17", 4625, "t.ross", "198.51.100.64", 10, "", "", "",
+    "W08", datetime(2026-11-12T14:04:14Z), "desk-17", 4625, "p.chen", "198.51.100.64", 10, "", "", "",
+    "W09", datetime(2026-11-12T14:05:11Z), "desk-17", 4624, "p.chen", "198.51.100.64", 10, "0x8af", "", "",
+    "W10", datetime(2026-11-12T14:05:27Z), "desk-17", 4624, "svc.audit", "192.0.2.60", 3, "0x920", "", "",
+    "W11", datetime(2026-11-12T14:07:02Z), "desk-17", 4732, "p.chen", "", int(null), "0x8af", "local.help", "S-1-5-32-544",
+    "W12", datetime(2026-11-12T14:07:25Z), "desk-17", 4732, "svc.audit", "", int(null), "0x920", "monitor", "S-1-5-32-555",
+    "W13", datetime(2026-11-12T14:08:44Z), "desk-17", 4733, "p.chen", "", int(null), "0x8af", "local.help", "S-1-5-32-544",
+    "W14", datetime(2026-11-12T14:10:00Z), "desk-17", 4625, "m.west", "192.0.2.22", 10, "", "", "",
+    "W15", datetime(2026-11-12T14:10:32Z), "desk-17", 4624, "m.west", "192.0.2.22", 10, "0x991", "", ""
+];
+let Starts = Win
+| where EventID == 4624 and LogonType == 10 and isnotempty(SessionId)
+| project Computer, Account, SessionId, StartAt=TimeUTC, StartRef=Ref, SourceIP;
+Win
+| where EventID == 4732 and GroupSid == "S-1-5-32-544"
+| project Computer, Account, SessionId, AddedAt=TimeUTC, AddedRef=Ref, AddedMember=Member
+| join kind=inner (Starts) on Computer, Account, SessionId
+| where AddedAt >= StartAt and AddedAt <= StartAt + 10m
+| project AddedAt, Computer, Account, AddedMember, SourceIP, SessionId, StartRef, AddedRef
+| order by AddedAt asc

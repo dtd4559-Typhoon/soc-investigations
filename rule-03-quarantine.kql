@@ -1,0 +1,27 @@
+// Synthetic replay. Run the entire file as one query. All times UTC.
+let Av = datatable(Ref:string, TimeUTC:datetime, Computer:string, EventID:int, DetectionId:string, Artifact:string, ActionTaken:string, Outcome:string)
+[
+    "D01", datetime(2026-11-12T15:15:00Z), "desk-21", 1116, "LAB-41", "invoice-preview.bin", "Detected", "Pending",
+    "D02", datetime(2026-11-12T15:15:17Z), "desk-21", 1117, "LAB-41", "invoice-preview.bin", "Quarantine", "Success",
+    "D03", datetime(2026-11-12T15:19:00Z), "desk-22", 1116, "LAB-42", "invoice-preview.bin", "Detected", "Pending",
+    "D04", datetime(2026-11-12T15:19:15Z), "desk-22", 1117, "LAB-42", "invoice-preview.bin", "Quarantine", "Failed",
+    "D05", datetime(2026-11-12T15:19:20Z), "desk-22", 1116, "LAB-43", "archive-viewer.bin", "Detected", "Pending",
+    "D06", datetime(2026-11-12T15:19:41Z), "desk-22", 1117, "LAB-43", "archive-viewer.bin", "Quarantine", "Success",
+    "D07", datetime(2026-11-12T15:29:30Z), "desk-23", 1116, "LAB-44", "summary-viewer.bin", "Detected", "Pending"
+];
+let Cutoff = datetime(2026-11-12T15:30:00Z);
+let Mature = Av
+| where EventID == 1116 and TimeUTC <= Cutoff - 5m and isnotempty(DetectionId)
+| project Computer, DetectionId, Artifact, SeenAt=TimeUTC, AlertRef=Ref;
+let Done = Av
+| where EventID == 1117 and ActionTaken == "Quarantine" and Outcome == "Success"
+| where TimeUTC <= Cutoff
+| project Computer, DetectionId, ActionAt=TimeUTC;
+let Resolved = Mature
+| join kind=inner (Done) on Computer, DetectionId
+| where ActionAt >= SeenAt and ActionAt <= SeenAt + 5m
+| distinct AlertRef;
+Mature
+| join kind=leftanti (Resolved) on AlertRef
+| project SeenAt, Computer, DetectionId, Artifact, AlertRef
+| order by SeenAt asc

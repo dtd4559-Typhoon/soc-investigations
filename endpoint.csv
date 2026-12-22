@@ -1,0 +1,8 @@
+Ref,TimeUTC,Computer,EventID,DetectionId,Artifact,ActionTaken,Outcome
+D01,2026-11-12T15:15:00Z,desk-21,1116,LAB-41,invoice-preview.bin,Detected,Pending
+D02,2026-11-12T15:15:17Z,desk-21,1117,LAB-41,invoice-preview.bin,Quarantine,Success
+D03,2026-11-12T15:19:00Z,desk-22,1116,LAB-42,invoice-preview.bin,Detected,Pending
+D04,2026-11-12T15:19:15Z,desk-22,1117,LAB-42,invoice-preview.bin,Quarantine,Failed
+D05,2026-11-12T15:19:20Z,desk-22,1116,LAB-43,archive-viewer.bin,Detected,Pending
+D06,2026-11-12T15:19:41Z,desk-22,1117,LAB-43,archive-viewer.bin,Quarantine,Success
+D07,2026-11-12T15:29:30Z,desk-23,1116,LAB-44,summary-viewer.bin,Detected,Pending

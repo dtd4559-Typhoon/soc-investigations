@@ -1,0 +1,21 @@
+Received: from outbound.sender.example (192.0.2.91)
+ by mx.office.example with ESMTP id LAB-67
+ for <analyst@office.example>; Thu, 12 Nov 2026 16:20:06 +0000
+Authentication-Results: mx.office.example;
+ spf=pass smtp.mailfrom=sender.example;
+ dkim=none;
+ dmarc=fail header.from=office.example
+Return-Path: <notices@sender.example>
+From: "Payroll Services" <payroll@office.example>
+Reply-To: <review@inbox.example>
+To: analyst@office.example
+Date: Thu, 12 Nov 2026 16:20:00 +0000
+Message-ID: <lab-67@sender.example>
+Subject: Payroll document review
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Training excerpt. A same-day payroll change was requested.
+Displayed destination: portal.office[.]example
+Recorded destination: hxxps://review.sender[.]example/payroll
+No live link or attachment is included.

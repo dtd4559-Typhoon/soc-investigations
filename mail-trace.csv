@@ -1,0 +1,5 @@
+Ref,TimeUTC,MessageId,Mailbox,Event,Disposition
+M01,2026-11-12T16:20:06Z,lab-67@sender.example,analyst@office.example,delivery,Inbox
+M02,2026-11-12T16:20:07Z,lab-67@sender.example,ops@office.example,delivery,Quarantined
+M03,2026-11-12T16:22:10Z,lab-67@sender.example,analyst@office.example,user_report,Reported
+M04,2026-11-12T16:23:41Z,lab-76@sender.example,analyst@office.example,link_open,Observed
